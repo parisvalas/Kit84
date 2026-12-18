@@ -21,10 +21,14 @@ jobs:
           ditto -c -k --keepParent AU/Kit84.component $GITHUB_WORKSPACE/Kit84-mac-AU.zip
           ditto -c -k --keepParent VST3/Kit84.vst3 $GITHUB_WORKSPACE/Kit84-mac-VST3.zip
           ditto -c -k --keepParent Standalone/Kit84.app $GITHUB_WORKSPACE/Kit84-mac-Standalone.zip
+      - name: Build .pkg installer
+        run: ./installer/make-pkg.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Kit84-mac
-          path: Kit84-mac-*.zip
+          path: |
+            Kit84-mac-*.zip
+            Kit84-macOS-Installer.pkg
 
   windows:
     runs-on: windows-latest
@@ -39,10 +43,18 @@ jobs:
         run: |
           Compress-Archive -Path build/Kit84_artefacts/Release/VST3/Kit84.vst3 -DestinationPath Kit84-win-VST3.zip
           Compress-Archive -Path build/Kit84_artefacts/Release/Standalone/Kit84.exe -DestinationPath Kit84-win-Standalone.zip
+      - name: Build Setup.exe (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc installer\setup.iss
       - uses: actions/upload-artifact@v4
         with:
           name: Kit84-windows
-          path: Kit84-win-*.zip
+          path: |
+            Kit84-win-*.zip
+            Kit84-Windows-Setup.exe
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -56,4 +68,7 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: '*.zip'
+          files: |
+            *.zip
+            *.pkg
+            *.exe
