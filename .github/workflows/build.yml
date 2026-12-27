@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [ main ]
+    branches: [ main, release-prep ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -14,15 +14,27 @@ jobs:
         run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
       - name: Build
         run: cmake --build build --config Release --target Kit84_AU Kit84_VST3 Kit84_Standalone -- -quiet
-      - name: Ad-hoc sign and package
+      - name: Sign plugins
+        run: ./installer/sign-mac.sh bundles
+        env:
+          MAC_CERTS_P12: ${{ secrets.MAC_CERTS_P12 }}
+          MAC_CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+      - name: Zip plugins
         run: |
           cd build/Kit84_artefacts/Release
-          for b in AU/Kit84.component VST3/Kit84.vst3 Standalone/Kit84.app; do codesign --force --deep -s - "$b"; done
           ditto -c -k --keepParent AU/Kit84.component $GITHUB_WORKSPACE/Kit84-mac-AU.zip
           ditto -c -k --keepParent VST3/Kit84.vst3 $GITHUB_WORKSPACE/Kit84-mac-VST3.zip
           ditto -c -k --keepParent Standalone/Kit84.app $GITHUB_WORKSPACE/Kit84-mac-Standalone.zip
       - name: Build .pkg installer
         run: ./installer/make-pkg.sh
+      - name: Sign and notarize installer
+        run: ./installer/sign-mac.sh pkg
+        env:
+          MAC_CERTS_P12: ${{ secrets.MAC_CERTS_P12 }}
+          MAC_CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: Kit84-mac

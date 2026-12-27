@@ -9,7 +9,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Kit84Processor::makeLayout()
 {
     using namespace juce;
     AudioProcessorValueTreeState::ParameterLayout l;
-    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "model", 1 }, "Machine", StringArray { "909", "DrumTraks" }, 0));
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "model", 1 }, "Machine", StringArray { "Analog", "Digital" }, 0));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "lofi", 1 }, "Lo-Fi", NormalisableRange<float> (0, 1), 0.0f));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "drive", 1 }, "Drive", NormalisableRange<float> (0, 1), 0.0f));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "velsens", 1 }, "Velocity", NormalisableRange<float> (0, 1), 0.7f));
@@ -88,12 +88,12 @@ struct Preset { const char* name; std::vector<std::pair<juce::String, float>> va
 const std::vector<Preset>& presets()
 {
     static const std::vector<Preset> p {
-        { "909 Kit",            { { "model", 0 } } },
-        { "DrumTraks Kit",      { { "model", 1 } } },
-        { "909 Hard",           { { "model", 0 }, { "drive", 0.45f }, { "kick_decay", 0.62f }, { "kick_tune", -2 }, { "snare_decay", 0.6f } } },
-        { "909 Short & Tight",  { { "model", 0 }, { "kick_decay", 0.3f }, { "snare_decay", 0.3f }, { "ohh_decay", 0.3f }, { "clap_decay", 0.3f } } },
-        { "DrumTraks Crunch",   { { "model", 1 }, { "lofi", 0.55f }, { "drive", 0.25f } } },
-        { "DrumTraks Big Toms", { { "model", 1 }, { "ltom_decay", 0.8f }, { "mtom_decay", 0.8f }, { "htom_decay", 0.8f }, { "ltom_tune", -3 }, { "mtom_tune", -2 }, { "htom_tune", -1 } } },
+        { "Analog Kit",            { { "model", 0 } } },
+        { "Digital Kit",      { { "model", 1 } } },
+        { "Analog Hard",           { { "model", 0 }, { "drive", 0.45f }, { "kick_decay", 0.62f }, { "kick_tune", -2 }, { "snare_decay", 0.6f } } },
+        { "Analog Short & Tight",  { { "model", 0 }, { "kick_decay", 0.3f }, { "snare_decay", 0.3f }, { "ohh_decay", 0.3f }, { "clap_decay", 0.3f } } },
+        { "Digital Crunch",   { { "model", 1 }, { "lofi", 0.55f }, { "drive", 0.25f } } },
+        { "Digital Big Toms", { { "model", 1 }, { "ltom_decay", 0.8f }, { "mtom_decay", 0.8f }, { "htom_decay", 0.8f }, { "ltom_tune", -3 }, { "mtom_tune", -2 }, { "htom_tune", -1 } } },
     };
     return p;
 }
@@ -128,7 +128,7 @@ juce::AudioProcessorEditor* Kit84Processor::createEditor()
     g.push_back ({ "Machine", { "model", "lofi", "drive", "velsens", "master" }, false });
     for (int i = 0; i < NumInst; ++i)
         g.push_back ({ instName (i), { pid (i, "level"), pid (i, "tune"), pid (i, "decay"), pid (i, "pan") }, true });
-    auto* e = new ui::PanelEditor (*this, state, "KIT84", "909 + DrumTraks style drum machine  -  click an instrument name to audition",
+    auto* e = new ui::PanelEditor (*this, state, "KIT84", "Analog + digital drum machine  -  click an instrument name to audition",
                                    juce::Colour (0xffff7a2e), std::move (g), 1100);
     e->onHeaderClick = [this] (int groupIdx) { auditionInstrument (groupIdx - 1); };
     return e;

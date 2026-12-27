@@ -27,11 +27,11 @@ endif()
 option(KIT84_COPY_AFTER_BUILD "Install plugin into the user plugin folders after building" OFF)
 
 juce_add_plugin(Kit84
-  COMPANY_NAME "parisvalas"
+  COMPANY_NAME "Paris Valas Audio"
   BUNDLE_ID "com.parisvalas.kit84"
   PLUGIN_MANUFACTURER_CODE Pvls
   PLUGIN_CODE K84d
-  DESCRIPTION "909 + DrumTraks style drum machine"
+  DESCRIPTION "Analog + digital drum machine"
   FORMATS ${FORMATS}
   PRODUCT_NAME "Kit84"
   IS_SYNTH TRUE

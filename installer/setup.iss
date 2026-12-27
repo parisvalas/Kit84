@@ -4,8 +4,8 @@
 AppId={{parisvalas-{#P}}
 AppName={#P}
 AppVersion={#Ver}
-AppPublisher=parisvalas
-DefaultDirName={commonpf64}\parisvalas\{#P}
+AppPublisher=Paris Valas Audio
+DefaultDirName={commonpf64}\Paris Valas Audio\{#P}
 DefaultGroupName={#P}
 DisableDirPage=yes
 DisableProgramGroupPage=yes

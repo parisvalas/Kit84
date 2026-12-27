@@ -2,10 +2,10 @@
 
 A drum machine plugin (AU / VST3 / Standalone) with two machine models:
 
-- **909**: analog-style synthesized kick, snare, toms, rim, clap. Hats and cymbals are built from metallic oscillators and noise, then crushed to 6-bit like the original cymbal ROMs.
-- **DrumTraks**: the same voices retuned and run through 8-bit µ-law companding with ~25 kHz sample-and-hold, for an early-80s sample-ROM character.
+- **Analog**: analog-style synthesized kick, snare, toms, rim, clap. Hats and cymbals are built from metallic oscillators and noise, then crushed to 6-bit like the original cymbal ROMs.
+- **Digital**: the same voices retuned and run through 8-bit µ-law companding with ~25 kHz sample-and-hold, for an early-80s sample-ROM character.
 
-Everything is synthesized, so no samples from either machine are used. "909" and "DrumTraks" describe a sound style; this plugin isn't affiliated with Roland or Sequential.
+Everything is synthesized, so no samples are used.
 
 ## MIDI map (GM, works with Logic Drum Machine Designer / Ableton Drum Rack layouts)
 
@@ -49,3 +49,10 @@ JUCE 8.0.4 is fetched automatically. To use your own JUCE checkout, pass `-DJUCE
 - `Source/dsp/DrumEngine.h`: all the sound generation. It doesn't depend on JUCE, so you can render it offline.
 - `Source/PluginProcessor.cpp`: parameters, MIDI handling, presets, state.
 - `Source/PanelEditor.h`: the UI.
+
+## Signing the Mac installer
+Add these repository secrets (Settings > Secrets and variables > Actions). Until they exist, Mac builds are unsigned.
+
+- `MAC_CERTS_P12`: your Developer ID Application and Developer ID Installer certificates exported together as a .p12, then base64 encoded (`base64 -i certs.p12 | pbcopy`)
+- `MAC_CERTS_PASSWORD`: the password you gave the .p12
+- `APPLE_ID`, `APPLE_TEAM_ID`, and `APPLE_APP_PASSWORD` (an app-specific password from account.apple.com)
