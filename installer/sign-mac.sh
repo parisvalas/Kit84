@@ -12,9 +12,11 @@ if [ -z "${MAC_CERTS_P12:-}" ]; then
 fi
 ident () { security find-identity -v "$KC" | grep "$1" | head -1 | awk '{print $2}'; }
 if [ "$1" = bundles ]; then
-  PW=$(uuidgen); echo "$MAC_CERTS_P12" | base64 --decode > "$RUNNER_TEMP/certs.p12"
-  security create-keychain -p "$PW" "$KC"; security set-keychain-settings -lut 21600 "$KC"; security unlock-keychain -p "$PW" "$KC"
-  security import "$RUNNER_TEMP/certs.p12" -k "$KC" -P "$MAC_CERTS_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productsign
+  PW=$(uuidgen);   security create-keychain -p "$PW" "$KC"; security set-keychain-settings -lut 21600 "$KC"; security unlock-keychain -p "$PW" "$KC"
+  while IFS= read -r line; do [ -n "$line" ] || continue   # one certificate per line
+    printf %s "$line" | base64 --decode > "$RUNNER_TEMP/certs.p12"
+    security import "$RUNNER_TEMP/certs.p12" -k "$KC" -P "$MAC_CERTS_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productsign
+  done <<< "$MAC_CERTS_P12"
   rm -f "$RUNNER_TEMP/certs.p12"
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$PW" "$KC" > /dev/null
   security list-keychains -d user -s "$KC" login.keychain-db
