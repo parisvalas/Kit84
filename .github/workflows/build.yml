@@ -5,6 +5,8 @@ on:
     tags: [ 'v*' ]
   workflow_dispatch:
 
+permissions: { contents: write }
+
 jobs:
   macos:
     runs-on: macos-latest
@@ -41,6 +43,12 @@ jobs:
           path: |
             Kit84-mac-*.zip
             Kit84-macOS-Installer.pkg
+      - name: Save the installers to the dist-mac branch
+        shell: bash
+        run: |
+          O=$(mktemp -d); cp *-macOS-Installer.pkg "$O/"; cd "$O"; git init -q -b dist-mac; git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Installers from ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dist-mac
 
   windows:
     runs-on: windows-latest
@@ -67,6 +75,12 @@ jobs:
           path: |
             Kit84-win-*.zip
             Kit84-Windows-Setup.exe
+      - name: Save the installers to the dist-win branch
+        shell: bash
+        run: |
+          O=$(mktemp -d); cp *-Windows-Setup.exe "$O/"; cd "$O"; git init -q -b dist-win; git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Installers from ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dist-win
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
